@@ -1,0 +1,76 @@
+server:
+  port: 9900
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+app:
+  demo-mode: true
+  demo-name: SuperBizAgent Demo
+
+file:
+  upload:
+    path: ./uploads
+    allowed-extensions: txt,md
+
+milvus:
+  host: localhost
+  port: 19530
+  username: ""
+  password: ""
+  database: default
+  timeout: 10000
+
+# DeepSeek configuration (OpenAI-compatible interface)
+deepseek:
+  base-url: https://api.deepseek.com
+
+# Spring AI Alibaba DashScope configuration (using DashScopeApi to connect to DeepSeek)
+spring:
+  ai:
+    dashscope:
+      api-key: ${DEEPSEEK_API_KEY:your-deepseek-api-key-here}  # Enter the DeepSeek API Key
+      chat:
+        options:
+          timeout: 180000  # Timeout: 180 seconds (3 minutes)
+      retry:
+        max-attempts: 3  # Maximum number of retries
+        backoff:
+          initial-interval: 2000  # Initial retry interval: 2 seconds
+          multiplier: 2  # Retry interval multiplier
+          max-interval: 10000  # Maximum retry interval: 10 seconds
+
+    # MCP client: disabled (no Tencent Cloud CLS account)
+    mcp:
+      client:
+        enabled: false
+
+# DashScope Embedding configuration (Alibaba Cloud key, used for document vectorization)
+dashscope:
+  api:
+    key: ${DASHSCOPE_API_KEY:your-dashscope-api-key-here}
+  embedding:
+    model: text-embedding-v4
+
+# Document chunking configuration
+document:
+  chunk:
+    max-size: 800  # Maximum number of characters per chunk
+    overlap: 100   # Number of overlapping characters between chunks
+
+# RAG configuration
+rag:
+  top-k: 3  # Number of most similar documents to return from retrieval
+  model: "deepseek-chat"  # DeepSeek model name
+
+# Prometheus configuration
+prometheus:
+  base-url: http://localhost:9090
+  timeout: 10  # Timeout (seconds)
+  mock-enabled: true  # Use mock mode (no real Prometheus available)
+
+# CLS Cloud Log Service configuration
+cls:
+  mock-enabled: true  # Use mock mode (no Tencent Cloud CLS available)

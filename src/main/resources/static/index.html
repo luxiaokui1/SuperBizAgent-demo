@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent OnCall Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Markdown rendering library -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+    <!-- Code highlighting library (optional) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/es/highlight.min.js"></script>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Left sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">Intelligent OnCall Assistant</h2>
+            </div>
+
+            <div class="sidebar-content">
+                <button class="new-chat-btn" id="newChatBtn">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <span>New Chat</span>
+                </button>
+
+                <div class="chat-history-section">
+                    <div class="history-header">
+                        <span>Recent Chats</span>
+                    </div>
+                    <div class="chat-history-list" id="chatHistoryList">
+                        <!-- Chat history list will be dynamically generated here -->
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- Main content area -->
+        <main class="main-content">
+            <div class="demo-banner">
+                <span class="demo-badge">Demo Mode</span>
+                <span class="demo-banner-text">This copy uses sample telemetry and runbook data for stable public demos.</span>
+            </div>
+            <button class="ai-ops-top-btn" id="aiOpsSidebarBtn">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>AI Ops</span>
+            </button>
+            <div class="chat-container">
+                <div class="welcome-greeting" id="welcomeGreeting">
+                    <p>Hello! I am your Intelligent OnCall Assistant</p>
+                </div>
+                <div class="demo-scenarios" id="demoScenarios">
+                    <div class="demo-scenarios-header">
+                        <h3>Try a demo scenario</h3>
+                        <p>These buttons run prebuilt OnCall incidents without needing real Prometheus, logs, or MySQL access.</p>
+                    </div>
+                    <div class="demo-scenario-grid">
+                        <button class="demo-scenario-card" data-scenario-id="service-unavailable">
+                            <span class="demo-scenario-title">Service Unavailable</span>
+                            <span class="demo-scenario-summary">Simulate a payment-service outage with 5xx spikes and DB connection timeouts.</span>
+                        </button>
+                        <button class="demo-scenario-card" data-scenario-id="slow-response">
+                            <span class="demo-scenario-title">Slow Response</span>
+                            <span class="demo-scenario-summary">Trace latency growth to a downstream inventory dependency.</span>
+                        </button>
+                        <button class="demo-scenario-card" data-scenario-id="cpu-high">
+                            <span class="demo-scenario-title">CPU High Usage</span>
+                            <span class="demo-scenario-summary">Investigate CPU saturation after a checkout traffic spike.</span>
+                        </button>
+                        <button class="demo-scenario-card" data-scenario-id="memory-leak">
+                            <span class="demo-scenario-title">Memory Leak / OOM Risk</span>
+                            <span class="demo-scenario-summary">Walk through a worker heap growth incident with restart evidence.</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                </div>
+
+                <div class="chat-input-container">
+                    <div class="input-group-wrapper">
+                        <div class="input-wrapper">
+                            <input type="text" id="messageInput" placeholder="Public demo: use the incident cards above" maxlength="1000" class="message-input">
+                            <div class="input-bottom-bar">
+                                <div class="tools-btn-wrapper">
+                                    <button class="tools-btn" id="toolsBtn" title="More options">
+                                        <svg class="tools-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                                            <circle cx="19" cy="12" r="1.5" fill="currentColor"/>
+                                            <circle cx="5" cy="12" r="1.5" fill="currentColor"/>
+                                        </svg>
+                                    </button>
+                                    <div class="tools-menu" id="toolsMenu">
+                                        <div class="tools-menu-item" id="uploadFileItem">
+                                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                            <span>Upload Disabled In Demo</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="right-actions">
+                                    <div class="mode-selector-wrapper">
+                                        <button class="mode-selector-btn" id="modeSelectorBtn">
+                                            <span id="currentModeText">Quick</span>
+                                            <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </button>
+                                        <div class="mode-dropdown" id="modeDropdown">
+                                            <div class="dropdown-header">Select Chat Mode</div>
+                                            <div class="dropdown-item active" data-mode="quick">
+                                                <div class="dropdown-item-main">
+                                                    <span>Quick</span>
+                                                    <span class="badge-new">New</span>
+                                                </div>
+                                                <div class="dropdown-item-sub">Quick chat</div>
+                                            </div>
+                                            <div class="dropdown-item" data-mode="stream">
+                                                <div class="dropdown-item-main">
+                                                    <span>Stream</span>
+                                                </div>
+                                                <div class="dropdown-item-sub">Streaming chat</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="send-btn-circle" id="sendButton" title="Send">
+                                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 9L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="file" id="fileInput" accept=".txt,.md,.markdown" style="display: none;">
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Intelligent Ops analysis in progress, please wait...</div>
+            <div class="loading-subtext">Backend is processing, please be patient</div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.git
+target
+uploads
+server.log
+server.err.log
+*.iml
+.idea
+node_modules

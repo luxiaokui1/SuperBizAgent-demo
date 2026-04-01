@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: superbizagent-demo
+    runtime: docker
+    plan: free
+    autoDeploy: true
